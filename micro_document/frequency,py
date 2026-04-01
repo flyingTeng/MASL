@@ -1,0 +1,31 @@
+import math
+import numpy as np
+import matplotlib.pyplot as plt
+import librosa
+from scipy.io import wavfile
+from scipy.fft import fft
+
+# 加载音频文件
+file_path = 'leakage3.mp3'
+sample_rate, audio_data = wavfile.read(file_path)  # 得到音频的采样率和音频数据
+n = len(audio_data) # 得到音频长度
+spectrum = fft(audio_data) # 对音频进行傅里叶变换
+frequencies = np.fft.fftfreq(n, 1/sample_rate)
+magnitude = np.abs(spectrum)
+freq_mask = (frequencies >= 200) & (frequencies <= 5000)
+leakage_energy = np.sum(magnitude[freq_mask])
+    
+print(f"Leakage energy in range {200} Hz - {5000} Hz: {leakage_energy}")
+    
+if leakage_energy > threshold:
+    return True  # 判断为气体泄漏
+else:
+    return False  # 无气体泄漏
+#DB = librosa.amplitude_to_db(np.abs(D), ref=np.max) # 将幅度转换为分贝尺度
+
+# 可视化频谱
+plt.figure(figsize=(10, 6))
+librosa.display.specshow(D, sr=sr, x_axis='time', y_axis='log')
+plt.title('Spectrogram of Audio Signal')
+plt.colorbar(format='%+2.0f dB')
+plt.show()
